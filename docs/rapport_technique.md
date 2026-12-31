@@ -215,7 +215,28 @@ Nmap strictement identiques (vérifié dans `evidence/T0/parameters.txt` et `T1/
 5. **Automatiser la vigie** : exécuter `collect_state.sh` + `compare_exports.py`
    périodiquement et alerter sur tout port `ajouté` ou `interface modifiée`.
 
-### 8. Annexes
+### 8. Correspondance chiffre → fichier → ligne
+
+Chaque affirmation chiffrée du rapport renvoie à une ligne précise d'un fichier de
+`evidence/`, `results/` ou `docs/` (numéros de ligne relevés sur les fichiers committés).
+
+| Affirmation chiffrée | Fichier | Ligne(s) |
+|---|---|---|
+| T0 : 4 ports ouverts (22, 80, 6379, 8080) ; 8 364 `closed` | `evidence/T0/nmap_tcp.nmap` | 4, 6–9 |
+| T1 : 2 ports ouverts (22, 80) ; 8 366 `filtered` | `evidence/T1/nmap_tcp.nmap` | 4, 6–7 |
+| Redis `0.0.0.0:6379` (T0) → `127.0.0.1:6379` (T1) | `evidence/T0/listening_sockets.txt` · `evidence/T1/listening_sockets.txt` | 5 · 4 |
+| UFW `inactive` (T0) → `active`, SSH/HTTP depuis `172.20.0.4` (T1) | `evidence/T0/ufw.txt` · `evidence/T1/ufw.txt` | 1 · 1, 8–9 |
+| Lynis 3.0.9 : `hardening_index` 55 (T0) → 58 (T1) | `evidence/T0/lynis-report.dat` · `evidence/T1/lynis-report.dat` · `docs/lynis_index.csv` | 357 · 367 · 2–3 |
+| Warnings 2 (T0 : `FIRE-4512`, `LOGG-2138`) → 1 (T1 : `LOGG-2138`) | `evidence/T0/lynis-report.dat` · `evidence/T1/lynis-report.dat` | 175, 278 · 288 |
+| Suggestions 54 (T0) → 52 (T1) | `docs/lynis_index.csv` (comptes de `suggestion[]=`) | 2–3 |
+| Versions : lynis 3.0.9-1, nginx 1.24.0, OpenSSH 9.6p1, Redis 7.0.15 | `evidence/T0/versions.txt` · `evidence/T1/versions.txt` | 1–4 · 1–4 |
+| SSH T1 : `permitrootlogin no`, `passwordauthentication no`, `maxauthtries 3`, `logingracetime 30` | `evidence/T1/sshd_effective.txt` | 15, 30, 8, 6 |
+| nginx T1 : `server_tokens off` + 4 `add_header` | `evidence/T1/nginx_effective.txt` | 190–194 |
+| Mesures M1 à M12 et `verifie` (10 `oui`, 2 `non`) | `results/mesures_durcissement.csv` | 2–13 |
+| CVE-2024-6387 (8,1 HIGH), CVE-2024-7347 (4,7 MEDIUM), CVE-2023-41056 (8,1 HIGH) | `docs/cve_table.csv` (scores NVD, hors `evidence/`) | 2–4 |
+| Date de référence T1 `2026-12-31T16:56:39Z` | `evidence/T1/collect_date.txt` | 1 |
+
+### 9. Annexes
 
 Fichiers d'état avant/après expurgés : `config/target/*.before` et `*.after`,
 `config/annotations_T0.csv`, `config/annotations_T1.csv`, `config/ufw_rules.md`.
