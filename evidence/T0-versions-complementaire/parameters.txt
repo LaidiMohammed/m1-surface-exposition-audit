@@ -1,0 +1,5 @@
+﻿date_utc=2026-12-31T21:20:30Z
+commande=docker run --rm --network none --entrypoint dpkg-query m1-surface-exposition-audit-p7-target:latest -W '${binary:Package} ${Version}\n' avahi-daemon
+image=m1-surface-exposition-audit-p7-target:latest
+image_digest=sha256:eb506bfc9c51983bd8ed2ed2ba2d352d16550ad00e210f062ad33cad8dc3d315
+origine=image T0 figee (avant M10 purge); aucun changement de evidence/T0

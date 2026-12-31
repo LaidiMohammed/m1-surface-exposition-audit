@@ -82,7 +82,8 @@ identiques en T0 et T1 ; cf. `evidence/T0/parameters.txt` et `evidence/T1/parame
 - `docs/lynis_index.csv` : 55 (T0) → 58 (T1).
 - `demo/demo.md` : déroulé de démonstration 5–8 min et questions probables.
 - `results/MANIFEST.sha256` : empreintes des fichiers de `evidence/T0`, `evidence/T1`
-  et `results/*.csv` ; vérification : `sha256sum -c results/MANIFEST.sha256`.
+  et `results/*.csv` ; vérification complète :
+  `sha256sum -c results/MANIFEST.sha256 && python -m unittest discover -s tests`.
 
 Tests identiques en T0/T1 : `nmap -sS -sV --top-ports 10000 -T3`,
 `lynis audit system --quick`, `sshd -T`, `nginx -T`, `ufw status verbose`,

@@ -57,7 +57,7 @@ qui la réduit (`docs/attack_mapping.md`).
 | ANSSI — Guide d'hygiène informatique | https://www.ssi.gouv.fr/guide/guide-dhygiene-informatique/ | Moindre privilège, exposition |
 | OpenSCAP / SSG | https://www.open-scap.org/ | Profils CIS (non disponibles ici, justifié §3) |
 | NVD API 2.0 / CVSS v3.1 | https://nvd.nist.gov/ · https://www.first.org/cvss/v3.1/specification-document | Scores et plages de versions vérifiés le 31/12/2026 |
-| MITRE ATT&CK | https://attack.mitre.org/ | Techniques défensives (T1046, T1110, T1078, T1592, T1190, T1552) |
+| MITRE ATT&CK | https://attack.mitre.org/ | Techniques défensives (T1046, T1110, T1078, T1592, T1190, T1552), consultées le 31/12/2026 |
 
 ### 3. Environnement et ressources
 
@@ -170,8 +170,10 @@ SSH avec root et mot de passe) davantage que d'une CVE exploitable dans ce labor
 
 **Service voisin `p7-juice` :** `evidence/T0/nmap_juice.xml` et `evidence/T1/nmap_juice.xml`
 montrent `3000/tcp` ouvert sur `172.20.0.3` (Juice Shop, Nmap ne reconnaît pas la version).
-Ce service reste sur `p7lab`, **jamais publié sur l'hôte** ; ses failles applicatives sont
-hors périmètre du Projet 7 (aucune exploitation).
+Ce service reste sur `p7lab`, **jamais publié sur l'hôte** (`docker-compose.yml`, aucune
+directive `ports:`) : il sert de **service voisin** pour vérifier la conception du cloisonnement
+du laboratoire, sans qu'aucun test de non-accès ni aucune exploitation applicative ne soit
+annoncé.
 
 ### 6. Discussion : faits, hypothèses, limites
 
@@ -192,7 +194,11 @@ Redis écoute encore sur loopback (volontaire, pour les clients locaux) ; UFW co
 (3) `--top-ports 10000` ne couvre pas les 65 535 ports ; les ports > 10 000 ne sont pas
 évalués. (4) Nmap ne voit que ce qui répond depuis `p7-analyst` ; le croisement avec `ss`
 est nécessaire. (5) Laboratoire pédagogique, non représentatif d'une production. (6) La
-clé SSH éphémère et le mot de passe synthétique restent hors du dépôt. (7) Le fichier
+clé SSH éphémère et le mot de passe synthétique restent hors du dépôt. (6bis) Seule la
+version `lynis audit system --quick` a été comparée entre T0 et T1 : le mode complet
+(nombreuses minutes par campagne) n'a pas été exécuté, ce qui limite la portée du gain
+`hardening_index` 55 → 58 ; la mesure réelle du durcissement porte sur la surface réseau
+(4 → 2 ports ouverts). (7) Le fichier
 `evidence/T1/parameters.txt` porte un horodatage écrit avant la re-collecte ; la date de
 référence est celle de `evidence/T1/collect_date.txt` (2026-12-31T16:56:39Z).
 
@@ -203,16 +209,19 @@ Nmap strictement identiques (vérifié dans `evidence/T0/parameters.txt` et `T1/
 
 ### 7. Recommandations priorisées
 
-1. **Déployer M6 et M7 sur une VM Ubuntu complète** (sysctl + auditd) avec profil CIS
-   OpenSCAP, non réalisables dans ce conteneur.
-2. **Restreindre encore `p7-juice`** : le placer derrière le proxy nginx de `p7-target`
-   et supprimer son exposition directe sur `p7lab` si l'application n'est pas appelée
-   directement par l'analyste.
-3. **Installer `fail2ban`** (suggestion Lynis `DEB-0880`) et `unattended-upgrades`
-   (`PKGS-7420`) sur une image connectée aux mises à jour.
-4. **Étendre le scan aux 65 535 ports TCP** (`-p-`, temps de scan plus long) pour une
-   campagne de validation finale, en conservant les mêmes paramètres T0/T1.
-5. **Automatiser la vigie** : exécuter `collect_state.sh` + `compare_exports.py`
+1. **Mises à jour** : conserver M8 (`apt full-upgrade` au build) et ajouter
+   `unattended-upgrades` (suggestion Lynis `PKGS-7420`) sur une image connectée aux
+   correctifs ; vérifier l'applicabilité des CVE par version après chaque mise à jour.
+2. **Configuration SSH** : maintenir clé seule, `PermitRootLogin no`, `MaxAuthTries 3`,
+   `LoginGraceTime 30` (M4, M9) ; envisager `fail2ban` (suggestion `DEB-0880`).
+3. **Réseau et pare-feu** : conserver UFW deny par défaut (M3), `limit_req` nginx (M11)
+   et le loopback Redis (M2) ; placer `p7-juice` derrière le proxy nginx si son accès
+   direct depuis `p7lab` n'est pas nécessaire.
+4. **Journalisation et noyau sur VM** : déployer M6 (sysctl) et M7 (auditd) sur une VM
+   Ubuntu complète avec profil CIS OpenSCAP, non réalisables dans ce conteneur.
+5. **Validation complémentaire** : étendre le scan aux 65 535 ports TCP (`-p-`) et
+   comparer Lynis en mode complet, à paramètres identiques T0/T1.
+6. **Automatiser la vigie** : exécuter `collect_state.sh` + `compare_exports.py`
    périodiquement et alerter sur tout port `ajouté` ou `interface modifiée`.
 
 ### 8. Correspondance chiffre → fichier → ligne
@@ -234,6 +243,7 @@ Chaque affirmation chiffrée du rapport renvoie à une ligne précise d'un fichi
 | nginx T1 : `server_tokens off` + 4 `add_header` | `evidence/T1/nginx_effective.txt` | 190–194 |
 | Mesures M1 à M12 et `verifie` (10 `oui`, 2 `non`) | `results/mesures_durcissement.csv` | 2–13 |
 | CVE-2024-6387 (8,1 HIGH), CVE-2024-7347 (4,7 MEDIUM), CVE-2023-41056 (8,1 HIGH) | `docs/cve_table.csv` (scores NVD, hors `evidence/`) | 2–4 |
+| M10 : `avahi-daemon 0.8-13ubuntu6.3` (image T0 figée) | `evidence/T0-versions-complementaire/dpkg_avahi.txt` | 1 |
 | Date de référence T1 `2026-12-31T16:56:39Z` | `evidence/T1/collect_date.txt` | 1 |
 
 ### 9. Annexes
