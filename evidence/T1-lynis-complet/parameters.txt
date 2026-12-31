@@ -1,0 +1,5 @@
+﻿date_utc=2026-12-31T21:38:00Z
+campagne=T1 (p7-target)
+commande=lynis audit system --logfile /tmp/lynis_full.log --report-file /tmp/lynis_full.dat (mode complet, sans --quick, lance via nohup)
+outil=Lynis 3.0.9
+resultat=hardening_index=58, 1 warning, 52 suggestions

@@ -1,0 +1,4 @@
+﻿date_utc=2026-12-31T21:38:00Z
+campagne=T1
+commandes=docker port p7-target ; docker port p7-juice ; curl --max-time 5 http://127.0.0.1:80/ ; curl -sI -m 5 http://172.20.0.3:3000/
+resultat=0 port publie ; host->target code 000 ; analyste->juice HTTP 200 (interne uniquement)

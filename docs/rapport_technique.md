@@ -135,6 +135,51 @@ TCP passent de `closed` (T0) à `filtered` (T1, `evidence/T1/nmap_tcp.nmap`).
 | `warning[]` | 2 (`FIRE-4512`iptables sans règles ; `LOGG-2138` klogd) | 1 (`LOGG-2138`) |
 | `suggestion[]` | 54 | 52 |
 
+**Campagne complémentaire Lynis (mode complet, sans `--quick`, mêmes paramètres) :**
+`hardening_index` 55 → 58, warnings 2 → 1, suggestions 53 → 52
+(`evidence/T0-lynis-complet/lynis_full-report.dat`, `evidence/T1-lynis-complet/lynis_full-report.dat`,
+`docs/lynis_complet.csv`). Le mode `--quick` et le mode complet concordent sur l'indice.
+
+**Disponibilité après durcissement (`evidence/T0-disponibilite/`, `evidence/T1-disponibilite/`) :**
+10 requêtes `curl` identiques de l'analyste vers le service HTTP : **10 × HTTP 200 en T0** et
+**10 × HTTP 200 en T1** ; connexion SSH par clé en T1 : `exit_code=0` ; tentative par mot de
+passe (sans fournir de mot de passe réel, `BatchMode=yes`) : `Permission denied (publickey)`,
+`exit_code=255`. Le durcissement n'a dégradé ni le service HTTP ni l'accès SSH par clé.
+
+**Cloisonnement (`evidence/T1-cloisonnement/`) :** `docker port p7-target` et
+`docker port p7-juice` ne déclarent **aucun port publié** sur l'hôte ; depuis l'hôte,
+`curl --max-time 5 http://127.0.0.1:80/` échoue (`000`) ; depuis `p7-analyst`,
+`curl -sI http://172.20.0.3:3000/` répond `HTTP/1.1 200 OK` (service voisin interne,
+non exploité). Ce test confirme que le réseau `p7lab` isole la cible de l'hôte.
+
+**Reproductibilité du scan T1 (`evidence/T1-repetition/nmap_tcp_rep.nmap`) :** second
+scan `nmap -sS -sV --top-ports 10000 -T3` → **2 ports ouverts (22, 80), 8 366 `filtered`**,
+identique à `evidence/T1/nmap_tcp.nmap`.
+
+![Ports TCP ouverts avant/après](figures/ports_avant_apres.svg)
+*Figure 2 — Ports TCP ouverts T0 vs T1. Source : `results/surface_before.csv`,
+`results/surface_after.csv` (Nmap `--top-ports 10000 -T3`).*
+
+![Indice Lynis avant/après](figures/lynis_avant_apres.svg)
+*Figure 3 — `hardening_index` Lynis 3.0.9 en modes `--quick` et complet. Source :
+`docs/lynis_index.csv`, `docs/lynis_complet.csv`.*
+
+**Lecture du vecteur CVSS v3.1 (`docs/cve_table.csv`).** Pour CVE-2024-6387,
+`CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H` (8,1 HIGH) signifie : accès réseau (`AV:N`),
+complexité d'attaque élevée (`AC:H`), aucun privilège (`PR:N`) ni interaction utilisateur
+(`UI:N`) requis, portée inchangée (`S:U`), impact fort sur confidentialité, intégrité et
+disponibilité (`C:H/I:H/A:H`). Le score seul ne suffit pas à conclure à l'exploitabilité :
+le paquet Ubuntu installé contient le correctif rétroporté `CVE-2024-6387.patch`, et
+`LoginGraceTime 30` + l'authentification par clé réduisent la fenêtre d'exposition (M4, M8, M9).
+
+**Analyse par service (constat → risque → mesure → effet sur la disponibilité).**
+Synthèse de `docs/analyse_surface.md` : **OpenSSH** (mot de passe + root en T0 → T1110 →
+M4/M9, clé seule, HTTP/SSH vérifiés 200 / `exit_code=0`) ; **nginx** (version révélée et
+sans limite de débit → T1592/T1190 → M5/M11, `curl -I` 200 avec en-têtes) ; **Redis**
+(`0.0.0.0` sans auth → configuration critique → M2/M3, loopback + UFW, clients locaux
+conservés) ; **Python 8080** (service résiduel → T1046 → M1, supprimé sans impact) ;
+**Avahi** (paquet inutile → surface logicielle → M10, `purge` sans impact).
+
 **CVE par version (NVD API 2.0 consulté le 31/12/2026, `docs/cve_table.csv` — aucune exploitation) :**
 
 | Logiciel T0 | CVE | CVSS v3.1 | Applicabilité au labo | Conclusion |
@@ -194,11 +239,12 @@ Redis écoute encore sur loopback (volontaire, pour les clients locaux) ; UFW co
 (3) `--top-ports 10000` ne couvre pas les 65 535 ports ; les ports > 10 000 ne sont pas
 évalués. (4) Nmap ne voit que ce qui répond depuis `p7-analyst` ; le croisement avec `ss`
 est nécessaire. (5) Laboratoire pédagogique, non représentatif d'une production. (6) La
-clé SSH éphémère et le mot de passe synthétique restent hors du dépôt. (6bis) Seule la
-version `lynis audit system --quick` a été comparée entre T0 et T1 : le mode complet
-(nombreuses minutes par campagne) n'a pas été exécuté, ce qui limite la portée du gain
-`hardening_index` 55 → 58 ; la mesure réelle du durcissement porte sur la surface réseau
-(4 → 2 ports ouverts). (7) Le fichier
+clé SSH éphémère et le mot de passe synthétique restent hors du dépôt. (6bis) Le mode `--quick` et le mode complet de Lynis ont été comparés : les deux donnent
+`hardening_index` 55 (T0) → 58 (T1), avec 2 → 1 warning ; les campagnes T0 complémentaires
+(disponibilité, Lynis complet, version Avahi) ont été exécutées depuis l'image T0 figée
+(`sha256:eb506bf…`) sur un réseau interne temporaire, sans modifier `evidence/T0/`.
+Le gain Lynis reste modeste car les contrôles noyau sont inaccessibles en conteneur ;
+la mesure principale du durcissement porte sur la surface réseau (4 → 2 ports). (7) Le fichier
 `evidence/T1/parameters.txt` porte un horodatage écrit avant la re-collecte ; la date de
 référence est celle de `evidence/T1/collect_date.txt` (2026-12-31T16:56:39Z).
 
@@ -244,12 +290,21 @@ Chaque affirmation chiffrée du rapport renvoie à une ligne précise d'un fichi
 | Mesures M1 à M12 et `verifie` (10 `oui`, 2 `non`) | `results/mesures_durcissement.csv` | 2–13 |
 | CVE-2024-6387 (8,1 HIGH), CVE-2024-7347 (4,7 MEDIUM), CVE-2023-41056 (8,1 HIGH) | `docs/cve_table.csv` (scores NVD, hors `evidence/`) | 2–4 |
 | M10 : `avahi-daemon 0.8-13ubuntu6.3` (image T0 figée) | `evidence/T0-versions-complementaire/dpkg_avahi.txt` | 1 |
+| Disponibilité HTTP : 10 × `200` en T0 et en T1 | `evidence/T0-disponibilite/http_status.txt` · `evidence/T1-disponibilite/http_status.txt` | 1–10 · 1–10 |
+| SSH par clé `exit_code=0` ; mot de passe `exit_code=255` | `evidence/T1-disponibilite/ssh_key_login.txt` · `ssh_password_refused.txt` | 1 · 2 |
+| 0 port publié ; hôte→cible `000` ; analyste→juice `200` | `evidence/T1-cloisonnement/docker_port.txt`, `host_to_target.txt`, `analyst_to_juice.txt` | 1 · 1 · 1 |
+| Reproductibilité T1 : 2 ports, 8 366 `filtered` | `evidence/T1-repetition/nmap_tcp_rep.nmap` | 4, 6–7 |
+| Lynis complet : 55 → 58, 2 → 1 warning, 53 → 52 suggestions | `docs/lynis_complet.csv` · `evidence/T0-lynis-complet/lynis_full-report.dat` · `evidence/T1-lynis-complet/lynis_full-report.dat` | 2–3 · 175, 278, 357 · 288, 367 |
 | Date de référence T1 `2026-12-31T16:56:39Z` | `evidence/T1/collect_date.txt` | 1 |
 
 ### 9. Annexes
 
 Fichiers d'état avant/après expurgés : `config/target/*.before` et `*.after`,
 `config/annotations_T0.csv`, `config/annotations_T1.csv`, `config/ufw_rules.md`.
-Commandes exactes et versions : `evidence/T0/parameters.txt`, `evidence/T1/parameters.txt`,
-`README.md`. Tests unitaires du comparateur : `tests/test_compare.py`
-(fixtures synthétiques, distinctes des preuves de laboratoire).
+Commandes exactes, dates UTC et versions : `parameters.txt` dans chaque dossier de
+`evidence/` (`T0`, `T1`, `T0-disponibilite`, `T0-lynis-complet`,
+`T0-versions-complementaire`, `T1-cloisonnement`, `T1-disponibilite`,
+`T1-lynis-complet`, `T1-repetition`). Figures générées depuis `results/` et `docs/` :
+`docs/figures/ports_avant_apres.svg`, `docs/figures/lynis_avant_apres.svg`.
+Tests unitaires du comparateur : `tests/test_compare.py` (fixtures synthétiques,
+distinctes des preuves de laboratoire).

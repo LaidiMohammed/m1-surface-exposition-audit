@@ -81,9 +81,15 @@ identiques en T0 et T1 ; cf. `evidence/T0/parameters.txt` et `evidence/T1/parame
 - `docs/attack_mapping.md` : techniques MITRE ATT&CK en lecture défensive.
 - `docs/lynis_index.csv` : 55 (T0) → 58 (T1).
 - `demo/demo.md` : déroulé de démonstration 5–8 min et questions probables.
-- `results/MANIFEST.sha256` : empreintes des fichiers de `evidence/T0`, `evidence/T1`
-  et `results/*.csv` ; vérification complète :
+- `results/MANIFEST.sha256` : empreintes de tous les dossiers de `evidence/` et de
+  `results/*.csv` ; vérification complète :
   `sha256sum -c results/MANIFEST.sha256 && python -m unittest discover -s tests`.
+- Campagnes complémentaires (sans modifier `evidence/T0/` ni `evidence/T1/`) :
+  `evidence/T0-disponibilite/`, `evidence/T1-disponibilite/` (10 × HTTP 200, clé SSH,
+  refus mot de passe), `evidence/T1-cloisonnement/` (0 port publié, hôte→cible échec,
+  analyste→juice 200), `evidence/T1-repetition/` (second Nmap identique),
+  `evidence/T0-lynis-complet/` et `evidence/T1-lynis-complet/` (mode complet),
+  `evidence/T0-versions-complementaire/` (version Avahi depuis l'image T0 figée).
 
 Tests identiques en T0/T1 : `nmap -sS -sV --top-ports 10000 -T3`,
 `lynis audit system --quick`, `sshd -T`, `nginx -T`, `ufw status verbose`,
@@ -93,11 +99,11 @@ Tests identiques en T0/T1 : `nmap -sS -sV --top-ports 10000 -T3`,
 
 - Aucun secret (valeurs) dans le dépôt :
   ```bash
-  git grep -nE "(BEGIN [A-Z ]*PRIVATE KEY|^[^#]*requirepass [^ ]+|password[=:] *[^ ]{4,}|token[=:] *[^ ]{8,})" -- ':!*.md' ':!evidence/*/lynis.log'
+  git grep -nE "(BEGIN [A-Z ]*PRIVATE KEY|^[^#]*requirepass [^ ]+|password[=:] *[^ ]{4,}|token[=:] *[^ ]{8,})" -- ':!*.md' ':!evidence/*/lynis.log' ':!evidence/*/lynis_full.log' ':!evidence/*/lynis_full_console.txt'
   ```
   doit retourner 0 ligne. Les seules occurrences de `requirepass` dans le dépôt sont le
   commentaire d'exemple par défaut `# requirepass foobared` de `redis.conf` et les lignes
-  de description du test Lynis `DBS-1884` (aucune valeur réelle). `P7_LAB_PASSWORD` est
+  de description du test Lynis `DBS-1884` dans les journaux Lynis (aucune valeur réelle). `P7_LAB_PASSWORD` est
   fourni par `.env` (ignoré par Git, modèle `.env.example`) ; la clé SSH éphémère reste
   dans `p7-analyst`.
 - Les fichiers `config/target/*.before` et `*.after` sont les configurations réelles

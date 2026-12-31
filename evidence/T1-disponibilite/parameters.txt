@@ -1,0 +1,5 @@
+﻿date_utc=2026-12-31T21:38:00Z
+campagne=T1 (p7-target 172.20.0.2)
+commandes=docker exec p7-analyst bash /tmp/p7_avail.sh 172.20.0.2 10 ; ssh -i /root/.ssh/id_ed25519 -o BatchMode=yes labadmin@172.20.0.2 true ; ssh -o BatchMode=yes -o PubkeyAuthentication=no -o PreferredAuthentications=password labadmin@172.20.0.2 true
+outils=curl, OpenSSH 9.6p1
+resultat=10 x HTTP 200 ; cle exit_code=0 ; mot de passe refuse exit_code=255

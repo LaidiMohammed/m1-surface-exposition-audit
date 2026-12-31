@@ -1,0 +1,5 @@
+﻿date_utc=2026-12-31T21:38:00Z
+campagne=T1 (second scan de confirmation)
+commande=nmap -sS -sV --top-ports 10000 -T3 -oA /tmp/nmap_tcp_rep 172.20.0.2
+outil=Nmap 7.94SVN
+resultat=2 ports ouverts (22,80), 8366 filtered

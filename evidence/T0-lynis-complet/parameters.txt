@@ -1,0 +1,5 @@
+﻿date_utc=2026-12-31T21:38:00Z
+campagne=T0 (image figee digest sha256:eb506bfc9c51983bd8ed2ed2ba2d352d16550ad00e210f062ad33cad8dc3d315)
+commande=lynis audit system --logfile /tmp/lynis_full.log --report-file /tmp/lynis_full.dat (mode complet, sans --quick, lance via nohup)
+outil=Lynis 3.0.9
+resultat=hardening_index=55, 2 warnings, 53 suggestions
