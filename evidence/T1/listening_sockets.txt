@@ -1,7 +1,7 @@
-Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                                                
-tcp   LISTEN 0      511        127.0.0.1:6379       0.0.0.0:*    users:(("redis-server",pid=28579,fd=6)) ino:97090 sk:2001 cgroup:/ <->
-tcp   LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=19,fd=3)) ino:108624 sk:3001 cgroup:/ <->          
-tcp   LISTEN 0      511          0.0.0.0:80         0.0.0.0:*    users:(("nginx",pid=32,fd=5)) ino:23960 sk:1004 cgroup:/ <->          
-tcp   LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=19,fd=4)) ino:108626 sk:3002 cgroup:/ v6only:1 <-> 
-tcp   LISTEN 0      511             [::]:80            [::]:*    users:(("nginx",pid=32,fd=6)) ino:23961 sk:1008 cgroup:/ v6only:1 <-> 
-tcp   LISTEN 0      511            [::1]:6379          [::]:*    users:(("redis-server",pid=28579,fd=7)) ino:97091 sk:2002 cgroup:/ v6only:1 <->
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                                                       
+tcp   LISTEN 0      511          0.0.0.0:80         0.0.0.0:*    users:(("nginx",pid=32,fd=5)) ino:18235 sk:2002 cgroup:/ <->                 
+tcp   LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=19,fd=3)) ino:19387 sk:3001 cgroup:/ <->                  
+tcp   LISTEN 0      511        127.0.0.1:6379       0.0.0.0:*    users:(("redis-server",pid=386,fd=6)) ino:20067 sk:4001 cgroup:/ <->         
+tcp   LISTEN 0      511            [::1]:6379          [::]:*    users:(("redis-server",pid=386,fd=7)) ino:20068 sk:4002 cgroup:/ v6only:1 <->
+tcp   LISTEN 0      511             [::]:80            [::]:*    users:(("nginx",pid=32,fd=6)) ino:18236 sk:2006 cgroup:/ v6only:1 <->        
+tcp   LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=19,fd=4)) ino:19389 sk:3002 cgroup:/ v6only:1 <->         

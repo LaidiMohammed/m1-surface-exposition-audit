@@ -69,11 +69,27 @@ et `evidence/T1/` (18 fichiers chacun) ; aucun chiffre n'est inventé.
 
 `lsb_release -a` (Ubuntu), `nmap --version`, `lynis --version`, `oscap --version`,
 `python3 --version`, `nginx -v`, `ssh -V`, `redis-server --version`, `docker --version`.
-Dates de collecte UTC et paramètres exacts des scans (`--top-ports 1000 -T3`).
+Dates de collecte UTC et paramètres exacts des scans (`--top-ports 10000 -T3`,
+identiques en T0 et T1 ; cf. `evidence/T0/parameters.txt` et `evidence/T1/parameters.txt`).
+
+## Livrables d'analyse et vérifications
+
+- `docs/analyse_surface.md` : analyse service par service (besoin, exposition, CVE,
+  ATT&CK défensif, mesure, preuve).
+- `docs/cve_table.csv` : CVE par version, CVSS v3.1 vérifié sur NVD le 31/12/2026,
+  applicabilité (aucune exploitation).
+- `docs/attack_mapping.md` : techniques MITRE ATT&CK en lecture défensive.
+- `docs/lynis_index.csv` : 55 (T0) → 58 (T1).
+- `demo/demo.md` : déroulé de démonstration 5–8 min et questions probables.
+
+Tests identiques en T0/T1 : `nmap -sS -sV --top-ports 10000 -T3`,
+`lynis audit system --quick`, `sshd -T`, `nginx -T`, `ufw status verbose`,
+`apt list --upgradable`, `dpkg-query -W`, `curl -sI http://172.20.0.2/`.
 
 ## Sécurité
 
-- Aucun secret dans le dépôt : vérifier `git grep -iE "password|secret|token|BEGIN .*PRIVATE"`
-  avant chaque push. Les valeurs de test (ex. mot de passe Redis) restent hors dépôt (`.env` ignoré).
-- Les fichiers `config/target/*.before` et `*.after` sont des **modèles annotés** à remplacer
-  par les configurations réelles expurgées de la cible.
+- Aucun secret (valeurs) dans le dépôt : `git grep -nE "(BEGIN [A-Z ]*PRIVATE KEY|requirepass [^ ]+|password[=:] *[^ ]{4,}|token[=:] *[^ ]{8,})" -- ':!*.md'`
+  doit retourner 0 ligne. `P7_LAB_PASSWORD` est fourni par `.env` (ignoré par Git,
+  modèle `.env.example`) ; la clé SSH éphémère reste dans `p7-analyst`.
+- Les fichiers `config/target/*.before` et `*.after` sont les configurations réelles
+  expurgées de la cible, utilisées pour le retour arrière.

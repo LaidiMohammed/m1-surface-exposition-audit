@@ -1,0 +1,14 @@
+# Analyse service par service — surface d'exposition (P7)
+
+> « Une liste de ports ne suffit pas : chaque port est relié à un besoin fonctionnel,
+> un niveau d'exposition et une mesure. » Chaque ligne renvoie à une preuve de
+> `evidence/T0/` ou `evidence/T1/` ; aucune valeur n'est inventée.
+
+| Service (version T0) | Port / interface | Besoin fonctionnel | Exposition requise / résiduelle | CVE applicables (§ `cve_table.csv`) | Technique ATT&CK défensive | Mesure | Preuve |
+|---|---|---|---|---|---|---|---|
+| OpenSSH 9.6p1 | 22/tcp, `0.0.0.0` | Administration à distance depuis l'analyste | **Requise** (limitée à `172.20.0.4` en T1) | CVE-2024-6387 (8.1 HIGH) : version dans la plage NVD mais correctif rétroporté Ubuntu vérifié (M8) | T1110 Brute Force | M3 (UFW), M4 (clé seule, root interdit), M8 (paquet à jour), M9 (`LoginGraceTime 30`, `MaxAuthTries 3`), M12 (`chmod 600` clés hôte) | `evidence/T0/nmap_tcp.xml`, `evidence/T1/sshd_effective.txt`, `evidence/T1/ufw.txt` |
+| nginx 1.24.0 | 80/tcp, `0.0.0.0` | Accès HTTP à l'application | **Requise** (limitée à `172.20.0.4` en T1) | CVE-2024-7347 (4.7 MEDIUM) : **non applicable** (module mp4 compilé mais directive absente de `nginx -T`) | T1592 Gather Victim Host Information ; T1190 (risque, non testé) | M3, M5 (`server_tokens off` + 4 en-têtes), M11 (`limit_req` 10 r/s, burst 20) | `evidence/T0/nginx_effective.txt`, `evidence/T1/nginx_effective.txt`, `evidence/T1/nmap_tcp.nmap` |
+| Redis 7.0.15 | 6379/tcp, `0.0.0.0` (T0) | Aucun dans le scénario | **Résiduelle** → retirée de l'exposition réseau en T1 (`127.0.0.1`, `filtered`) | CVE-2023-41056 (8.1 HIGH) : **non applicable par version** (7.0.15 corrigée) ; risque réel = **configuration sans auth** | T1078 / configuration faible | M2 (loopback + `protected-mode yes`), M3 (UFW) | `evidence/T0/nmap_tcp.xml`, `evidence/T1/listening_sockets.txt`, `evidence/T1/ufw.txt` |
+| Python `http.server` 0.6 | 8080/tcp, `0.0.0.0` (T0) | Aucun (service de test oublié) | **Résiduelle** → supprimée | Non CVE : service inutile | T1046 Network Service Discovery | M1 (arrêt + retrait de `entrypoint.sh`), M3 | `evidence/T0/nmap_tcp.xml`, `evidence/T1/nmap_tcp.nmap` |
+| Avahi-daemon 0.8 (paquet T0) | 5353/udp (non observé en T0/T1) | Aucun | **Résiduelle** (paquet inutile) | Non CVE : paquet superflu | T1046 (surface logicielle) | M10 (`apt-get purge avahi-daemon`) | `evidence/T0/versions.txt`, `evidence/T1/upgradable.txt`, `results/mesures_durcissement.csv` |
+| OWASP Juice Shop (`p7-juice`) | 3000/tcp sur `172.20.0.3`, réseau `p7lab` | Cible pédagogique voisine, **témoin de voisinage** | **Hors audit de `p7-target`** : jamais publié sur l'hôte | Hors périmètre (aucune CVE recherchée, aucune exploitation) | T1190 (risque théorique, **non testé**) | Aucune sur le conteneur ; maintenu sur `p7lab` interne | `evidence/T0/nmap_juice.xml`, `evidence/T1/nmap_juice.xml`, `topology/topologie.md` |

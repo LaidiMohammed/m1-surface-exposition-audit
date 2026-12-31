@@ -12,7 +12,9 @@ Une machine qui accumule des services par défaut expose une surface d'attaque s
 démontrer la réduction obtenue et distinguer une exposition requise d'une exposition
 résiduelle, sans jamais nuire aux services nécessaires ? La question directrice :
 *quels ports et configurations doivent être retirés ou restreints, et comment prouver le
-gain par des comparaisons reproductibles à paramètres identiques ?*
+gain par des comparaisons reproductibles à paramètres identiques ?* **Une liste de ports ne
+suffit pas : chaque port est relié à un besoin fonctionnel, un niveau d'exposition et une
+mesure** (`docs/analyse_surface.md`).
 
 ### 2. État de l'art ciblé (théorie ~40 %)
 
@@ -36,7 +38,16 @@ peut être inexacte. Lynis audite la configuration locale du conteneur et produi
 métier. Le croisement Nmap (vue réseau) + `ss -tulpen` (vue locale) réduit les faux
 positifs.
 
-**Sources citées (consultées le 30/12/2026) :**
+**CVE / CVSS v3.1 et ATT&CK (lecture défensive).** Le risque de version est évalué par
+correspondance de versions et de configuration (NVD API 2.0, avis Ubuntu), **jamais par
+exploitation** : on établit la version exacte, les versions affectées, la version corrigée,
+puis l'atteignabilité dans la configuration réelle (`applicable`, `non applicable`,
+`à confirmer`). Le score CVSS v3.1 (FIRST) quantifie la gravité intrinsèque ; il ne
+prouve pas l'exploitabilité dans notre laboratoire. La cartographie MITRE ATT&CK est
+utilisée **côté défense** : à chaque surface exposée on associe une technique et la mesure
+qui la réduit (`docs/attack_mapping.md`).
+
+**Sources citées (consultées le 30–31/12/2026) :**
 
 | Source | URL | Rôle |
 |---|---|---|
@@ -45,6 +56,8 @@ positifs.
 | CIS Benchmarks | https://www.cisecurity.org/cis-benchmarks | Référentiel de durcissement |
 | ANSSI — Guide d'hygiène informatique | https://www.ssi.gouv.fr/guide/guide-dhygiene-informatique/ | Moindre privilège, exposition |
 | OpenSCAP / SSG | https://www.open-scap.org/ | Profils CIS (non disponibles ici, justifié §3) |
+| NVD API 2.0 / CVSS v3.1 | https://nvd.nist.gov/ · https://www.first.org/cvss/v3.1/specification-document | Scores et plages de versions vérifiés le 31/12/2026 |
+| MITRE ATT&CK | https://attack.mitre.org/ | Techniques défensives (T1046, T1110, T1078, T1592, T1190, T1552) |
 
 ### 3. Environnement et ressources
 
@@ -83,16 +96,22 @@ réseau interne `p7lab` (`3000/tcp`, non publié sur l'hôte).
    *Choix méthodologique relevé par l'expérience :* `--top-ports 1000` omettait le port
    6379 (Redis) ; le passage à `--top-ports 10000`, conservé identiquement en T0 et T1,
    corrige ce biais d'échantillonnage.
-4. **Priorisation** : exposition réseau inutile > authentification faible > configuration
+4. **Analyse CVE sans exploitation** : relevé des versions exactes (`evidence/T0/versions.txt`),
+   recherche par version dans NVD et avis Ubuntu, puis vérification de l'atteignabilité par
+   la configuration (`docs/cve_table.csv`). Règle : *une CVE n'est pas une preuve* ; on
+   établit version → configuration → applicabilité. Règle : *une mesure = une trace*
+   (constat source, commande, test de vérification, retour arrière, ligne dans
+   `results/mesures_durcissement.csv`, `verifie=oui` uniquement si le test passe).
+5. **Priorisation** : exposition réseau inutile > authentification faible > configuration
    par défaut > confort (`results/mesures_durcissement.csv`).
-5. **Application contrôlée** : mesures M1 à M7 appliquées une à une, avec sauvegarde
-   `config/target/*.before` et vérification après chaque changement (M6 et M7 documentées
-   comme **non appliquées**).
-6. **T1 — nouvelle collecte** : exactement les mêmes outils et paramètres, dans
+6. **Application contrôlée** : mesures M1–M5 et M8–M12 appliquées une à une, avec
+   sauvegarde `config/target/*.before` et vérification après chaque changement (M6 et M7
+   documentées comme **non appliquées**).
+7. **T1 — nouvelle collecte** : exactement les mêmes outils et paramètres, dans
    `evidence/T1/` (18 fichiers) ; `results/surface_after.csv` et
    `src/compare_exports.py` → `results/comparaison.csv`.
-7. **Restitution** : dashboard Streamlit local (`dashboard/app.py`, lecture seule de
-   `results/*.csv`, aucun appel réseau) et `demo/demo.md`.
+8. **Restitution** : dashboard Streamlit local (`dashboard/app.py`, lecture seule de
+   `results/*.csv` et `docs/cve_table.csv`, aucun appel réseau) et `demo/demo.md`.
 
 ### 5. Expérimentations et résultats
 
@@ -116,7 +135,19 @@ TCP passent de `closed` (T0) à `filtered` (T1, `evidence/T1/nmap_tcp.nmap`).
 | `warning[]` | 2 (`FIRE-4512`iptables sans règles ; `LOGG-2138` klogd) | 1 (`LOGG-2138`) |
 | `suggestion[]` | 54 | 52 |
 
-**Mesures appliquées et vérifiées (M1–M5) :**
+**CVE par version (NVD API 2.0 consulté le 31/12/2026, `docs/cve_table.csv` — aucune exploitation) :**
+
+| Logiciel T0 | CVE | CVSS v3.1 | Applicabilité au labo | Conclusion |
+|---|---|---:|---|---|
+| OpenSSH 9.6p1 | CVE-2024-6387 (regreSSHion) | **8,1 HIGH** | Version upstream dans la plage 8,5p1–9,7p1, **mais** `debian/patches/CVE-2024-6387.patch` vérifié dans `changelog.Debian.gz` du paquet Ubuntu 9.6p1-3ubuntu13.20 | Neutralisée par M8 (paquet à jour) + M4/M9 (`LoginGraceTime 30`, clé seule) |
+| nginx 1.24.0 | CVE-2024-7347 (mp4) | **4,7 MEDIUM** | `--with-http_mp4_module` présent (`nginx -V`) mais aucune directive `mp4` dans un `location` (`nginx -T`) | **Non applicable** (configuration) |
+| Redis 7.0.15 | CVE-2023-41056 | **8,1 HIGH** | Versions affectées 7,0.9–7,0.14 ; notre version 7,0.15 est la version corrigée | **Non applicable** par version |
+| Redis (config) | non-CVE : `0.0.0.0`, sans auth | — (critique qualitatif) | Critique en T0, résolue en T1 | M2 + M3 |
+
+Le risque majeur de T0 provenait donc d'une **mauvaise configuration** (Redis sans auth,
+SSH avec root et mot de passe) davantage que d'une CVE exploitable dans ce laboratoire.
+
+**Mesures appliquées et vérifiées (M1–M5, M8–M12) :**
 
 | ID | Mesure | Vérification réelle |
 |---|---|---|
@@ -125,6 +156,11 @@ TCP passent de `closed` (T0) à `filtered` (T1, `evidence/T1/nmap_tcp.nmap`).
 | M3 | UFW `default deny incoming`, SSH/HTTP depuis `172.20.0.4` | `ufw status verbose` actif ; Nmap T1 : 6379/8080 `filtered`, `curl` et SSH OK |
 | M4 | SSH `PermitRootLogin no`, `PasswordAuthentication no`, `MaxAuthTries 3` | `sshd -T` confirmé ; connexion par clé ed25519 `SSH_KEY_OK` |
 | M5 | `server_tokens off` + 4 en-têtes HTTP | `curl -I` : `Server: nginx` (sans version) + CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy |
+| M8 | `apt-get update && apt-get -y full-upgrade` au build de l'image | `apt-cache policy` : `Installed = Candidate` ; `CVE-2024-6387.patch` présent dans le changelog Ubuntu |
+| M9 | `LoginGraceTime 30`, `MaxAuthTries 3` | `sshd -T` : `logingracetime 30`, `maxauthtries 3` |
+| M10 | `apt-get purge -y avahi-daemon` | `dpkg-query` : plus de paquet `avahi-daemon` |
+| M11 | `limit_req` nginx (10 r/s, burst 20) | `nginx -t` OK + `service nginx reload` + `curl -I` 200 avec en-têtes |
+| M12 | `chmod 600` clés hôtes SSH, `644` `sshd_config` | `stat -c '%a %n'` : `600` sur les 3 clés, `644` sur `sshd_config` |
 
 **Mesures non appliquées (documentées comme échecs, non comptées comme réussites) :**
 - **M6 (sysctl)** : `sysctl -p` renvoie `Read-only file system` (`/proc/sys` non modifiable
@@ -149,7 +185,9 @@ de 55 à 58 traduisent une baisse réelle de la surface exposée depuis le rése
 Le passage de 2 à 1 avertissement Lynis confirme la correction du pare-feu (`FIRE-4512`).
 
 **LIMITES.** (1) Conteneur non privilégié : `/proc/sys` et `auditd` inaccessibles (M6, M7) ;
-un VM Ubuntu complète permettrait ces deux mesures. (2) `filtered` ≠ service arrêté :
+une VM Ubuntu complète permettrait ces deux mesures. (1bis) Aucune CVE n'a été exploitée :
+l'applicabilité repose sur les versions et la configuration, et la cartographie ATT&CK
+(`docs/attack_mapping.md`) est strictement défensive. (2) `filtered` ≠ service arrêté :
 Redis écoute encore sur loopback (volontaire, pour les clients locaux) ; UFW complète M2.
 (3) `--top-ports 10000` ne couvre pas les 65 535 ports ; les ports > 10 000 ne sont pas
 évalués. (4) Nmap ne voit que ce qui répond depuis `p7-analyst` ; le croisement avec `ss`

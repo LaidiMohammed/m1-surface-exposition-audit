@@ -1,7 +1,9 @@
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# M8: packages are upgraded at image build time (the runtime network is internal only).
+RUN apt-get update && apt-get -y full-upgrade \
+ && apt-get install -y --no-install-recommends \
     openssh-server nginx redis-server avahi-daemon ufw lynis auditd \
     iproute2 procps curl ca-certificates jq python3 \
  && rm -rf /var/lib/apt/lists/*

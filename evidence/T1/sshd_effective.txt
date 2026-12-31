@@ -3,7 +3,7 @@ addressfamily any
 listenaddress [::]:22
 listenaddress 0.0.0.0:22
 usepam yes
-logingracetime 120
+logingracetime 30
 x11displayoffset 10
 maxauthtries 3
 maxsessions 10

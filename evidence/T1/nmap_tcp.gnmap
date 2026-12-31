@@ -1,4 +1,4 @@
-# Nmap 7.94SVN scan initiated Wed Dec 30 23:20:22 2026 as: nmap -sS -sV --top-ports 10000 -T3 -oA /tmp/nmap_tcp 172.20.0.2
+# Nmap 7.94SVN scan initiated Thu Dec 31 16:54:40 2026 as: nmap -sS -sV --top-ports 10000 -T3 -oA /tmp/nmap_tcp 172.20.0.2
 Host: 172.20.0.2 (p7-target.m1-surface-exposition-audit_p7lab)	Status: Up
 Host: 172.20.0.2 (p7-target.m1-surface-exposition-audit_p7lab)	Ports: 22/open/tcp//ssh//OpenSSH 9.6p1 Ubuntu 3ubuntu13.20 (Ubuntu Linux; protocol 2.0)/, 80/open/tcp//http//nginx/	Ignored State: filtered (8366)
-# Nmap done at Wed Dec 30 23:20:50 2026 -- 1 IP address (1 host up) scanned in 28.23 seconds
+# Nmap done at Thu Dec 31 16:55:08 2026 -- 1 IP address (1 host up) scanned in 27.88 seconds
