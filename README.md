@@ -3,10 +3,10 @@
 Projet 7 — « Audit de la surface d'exposition et recommandations de durcissement »
 (M1 Sécurité Informatique, Piratage éthique et défense des systèmes).
 
-> **Éthique :** toutes les opérations ciblent uniquement la VM de laboratoire
-> `192.168.56.20` sur le réseau host-only `192.168.56.0/24`. Aucune adresse publique,
-> aucun équipement tiers, aucune donnée réelle. Snapshot `T0-avant-audit` obligatoire
-> avant toute modification.
+> **Éthique :** toutes les opérations ciblent uniquement le laboratoire Docker isolé
+> `p7lab` (réseau interne, aucun port publié sur l'hôte). Cible unique `172.20.0.2`.
+> Aucune adresse publique, aucun équipement tiers, aucune donnée réelle. Règles
+> d'engagement : `docs/ROE.md`.
 
 **Équipe :** Laidi Mohammed (monôme, travail individuel) · **Encadrant :** équipe pédagogique
 M1 Sécurité Informatique, Université Oran 1 · **Dépôt public :**
@@ -53,7 +53,7 @@ et `evidence/T1/` (18 fichiers chacun) ; aucun chiffre n'est inventé.
    ```
    `scripts/run_collection.sh T0|T1` automatise la collecte sur un hôte Linux.
 7. **Durcissement** : voir `results/mesures_durcissement.csv` et `scripts/hardening_steps.sh`
-   (une mesure à la fois, snapshot `Mn-avant`, vérification après chaque changement).
+   (une mesure à la fois, sauvegarde `config/target/*.before`, vérification après chaque changement).
 8. **T1 (mêmes outils, mêmes paramètres)** : idem avec `evidence/T1` et
    `results/surface_after.csv`.
 9. **Comparaison et dashboard** :
@@ -62,8 +62,8 @@ et `evidence/T1/` (18 fichiers chacun) ; aucun chiffre n'est inventé.
    python -m unittest discover -s tests -v
    streamlit run dashboard/app.py --server.address 127.0.0.1   # http://127.0.0.1:8501
    ```
-10. **Rapport** : compléter `docs/rapport_technique.md` (4–6 pages) à partir des preuves
-    `evidence/T0` et `evidence/T1`, puis exporter le PDF.
+10. **Rapport** : `docs/rapport_technique.md` (4–6 pages), chiffres tirés de `evidence/T0` et
+    `evidence/T1` ; le PDF `docs/rapport_technique.pdf` est généré à partir du Markdown.
 
 ## Versions à relever et consigner dans le rapport
 
