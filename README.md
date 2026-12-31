@@ -88,8 +88,14 @@ Tests identiques en T0/T1 : `nmap -sS -sV --top-ports 10000 -T3`,
 
 ## Sécurité
 
-- Aucun secret (valeurs) dans le dépôt : `git grep -nE "(BEGIN [A-Z ]*PRIVATE KEY|requirepass [^ ]+|password[=:] *[^ ]{4,}|token[=:] *[^ ]{8,})" -- ':!*.md'`
-  doit retourner 0 ligne. `P7_LAB_PASSWORD` est fourni par `.env` (ignoré par Git,
-  modèle `.env.example`) ; la clé SSH éphémère reste dans `p7-analyst`.
+- Aucun secret (valeurs) dans le dépôt :
+  ```bash
+  git grep -nE "(BEGIN [A-Z ]*PRIVATE KEY|^[^#]*requirepass [^ ]+|password[=:] *[^ ]{4,}|token[=:] *[^ ]{8,})" -- ':!*.md' ':!evidence/*/lynis.log'
+  ```
+  doit retourner 0 ligne. Les seules occurrences de `requirepass` dans le dépôt sont le
+  commentaire d'exemple par défaut `# requirepass foobared` de `redis.conf` et les lignes
+  de description du test Lynis `DBS-1884` (aucune valeur réelle). `P7_LAB_PASSWORD` est
+  fourni par `.env` (ignoré par Git, modèle `.env.example`) ; la clé SSH éphémère reste
+  dans `p7-analyst`.
 - Les fichiers `config/target/*.before` et `*.after` sont les configurations réelles
   expurgées de la cible, utilisées pour le retour arrière.
