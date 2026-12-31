@@ -1,0 +1,41 @@
+# Nmap 7.94SVN scan initiated Wed Dec 30 23:21:58 2026 as: nmap -sS -sV --top-ports 10000 -T3 -oA /tmp/nmap_juice 172.20.0.3
+Nmap scan report for p7-juice.m1-surface-exposition-audit_p7lab (172.20.0.3)
+Host is up (0.000040s latency).
+Not shown: 8367 closed tcp ports (reset)
+PORT     STATE SERVICE VERSION
+3000/tcp open  ppp?
+1 service unrecognized despite returning data. If you know the service/version, please submit the following fingerprint at https://nmap.org/cgi-bin/submit.cgi?new-service :
+SF-Port3000-TCP:V=7.94SVN%I=7%D=12/30%Time=6B359222%P=x86_64-pc-linux-gnu%
+SF:r(GetRequest,1C48,"HTTP/1\.1\x20200\x20OK\r\nAccess-Control-Allow-Origi
+SF:n:\x20\*\r\nX-Content-Type-Options:\x20nosniff\r\nX-Frame-Options:\x20S
+SF:AMEORIGIN\r\nPermissions-Policy:\x20payment=\(self\)\r\nX-Recruiting:\x
+SF:20/#/jobs\r\nAccept-Ranges:\x20bytes\r\nCache-Control:\x20public,\x20ma
+SF:x-age=0\r\nLast-Modified:\x20Sat,\x2019\x20Dec\x202026\x2007:20:26\x20G
+SF:MT\r\nETag:\x20W/\"2700-1a28d2c6290\"\r\nContent-Type:\x20text/html;\x2
+SF:0charset=UTF-8\r\nContent-Length:\x209984\r\nVary:\x20Accept-Encoding\r
+SF:\nDate:\x20Wed,\x2030\x20Dec\x202026\x2023:22:10\x20GMT\r\nConnection:\
+SF:x20close\r\n\r\n<!--\n\x20\x20~\x20Copyright\x20\(c\)\x202014-2026\x20B
+SF:joern\x20Kimminich\x20&\x20the\x20OWASP\x20Juice\x20Shop\x20contributor
+SF:s\.\n\x20\x20~\x20SPDX-License-Identifier:\x20MIT\n\x20\x20-->\n\n<!doc
+SF:type\x20html>\n<html\x20lang=\"en\"\x20data-beasties-container>\n<head>
+SF:\n\x20\x20<meta\x20charset=\"utf-8\">\n\x20\x20<title>OWASP\x20Juice\x2
+SF:0Shop</title>\n\x20\x20<meta\x20name=\"description\"\x20content=\"Proba
+SF:bly\x20the\x20most\x20modern\x20and\x20sophisticated\x20insecure\x20web
+SF:\x20application\">\n\x20\x20<meta\x20name=\"viewport\"\x20content=\"wid
+SF:th=device-width,\x20initial-scale=1\">\n\x20\x20<link\x20rel=\"preconne
+SF:ct\"\x20href=")%r(Help,2F,"HTTP/1\.1\x20400\x20Bad\x20Request\r\nConnec
+SF:tion:\x20close\r\n\r\n")%r(NCP,2F,"HTTP/1\.1\x20400\x20Bad\x20Request\r
+SF:\nConnection:\x20close\r\n\r\n")%r(HTTPOptions,EA,"HTTP/1\.1\x20204\x20
+SF:No\x20Content\r\nAccess-Control-Allow-Origin:\x20\*\r\nAccess-Control-A
+SF:llow-Methods:\x20GET,HEAD,PUT,PATCH,POST,DELETE\r\nVary:\x20Access-Cont
+SF:rol-Request-Headers\r\nContent-Length:\x200\r\nDate:\x20Wed,\x2030\x20D
+SF:ec\x202026\x2023:22:10\x20GMT\r\nConnection:\x20close\r\n\r\n")%r(RTSPR
+SF:equest,EA,"HTTP/1\.1\x20204\x20No\x20Content\r\nAccess-Control-Allow-Or
+SF:igin:\x20\*\r\nAccess-Control-Allow-Methods:\x20GET,HEAD,PUT,PATCH,POST
+SF:,DELETE\r\nVary:\x20Access-Control-Request-Headers\r\nContent-Length:\x
+SF:200\r\nDate:\x20Wed,\x2030\x20Dec\x202026\x2023:22:10\x20GMT\r\nConnect
+SF:ion:\x20close\r\n\r\n");
+MAC Address: 9A:C3:B7:4D:ED:EC (Unknown)
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Wed Dec 30 23:22:10 2026 -- 1 IP address (1 host up) scanned in 12.45 seconds

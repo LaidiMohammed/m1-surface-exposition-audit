@@ -1,0 +1,7 @@
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                                              
+tcp   LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=19,fd=3)) ino:20999 sk:1003 cgroup:/ <->         
+tcp   LISTEN 0      511          0.0.0.0:80         0.0.0.0:*    users:(("nginx",pid=32,fd=5)) ino:23960 sk:1004 cgroup:/ <->        
+tcp   LISTEN 0      5            0.0.0.0:8080       0.0.0.0:*    users:(("python3",pid=73,fd=3)) ino:27005 sk:1005 cgroup:/ <->      
+tcp   LISTEN 0      511          0.0.0.0:6379       0.0.0.0:*    uid:101 ino:25832 sk:1006 cgroup:/ <->                              
+tcp   LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=19,fd=4)) ino:21001 sk:1007 cgroup:/ v6only:1 <->
+tcp   LISTEN 0      511             [::]:80            [::]:*    users:(("nginx",pid=32,fd=6)) ino:23961 sk:1008 cgroup:/ v6only:1 <->

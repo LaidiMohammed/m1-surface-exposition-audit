@@ -1,0 +1,4 @@
+# Nmap 7.94SVN scan initiated Wed Dec 30 21:53:05 2026 as: nmap -sS -sV --top-ports 10000 -T3 -oA /tmp/nmap_juice 172.20.0.3
+Host: 172.20.0.3 (p7-juice.m1-surface-exposition-audit_p7lab)	Status: Up
+Host: 172.20.0.3 (p7-juice.m1-surface-exposition-audit_p7lab)	Ports: 3000/open/tcp//ppp?///	Ignored State: closed (8367)
+# Nmap done at Wed Dec 30 21:53:18 2026 -- 1 IP address (1 host up) scanned in 12.58 seconds

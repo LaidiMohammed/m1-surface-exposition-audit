@@ -1,0 +1,5 @@
+port;protocole;interface;processus;besoin_fonctionnel;exposition_requise;risque;preuve
+22;tcp;0.0.0.0;sshd;oui;oui;moyen;evidence/T0/nmap_tcp.xml + evidence/T0/sshd_effective.txt (PermitRootLogin yes, PasswordAuthentication yes)
+80;tcp;0.0.0.0;nginx;oui;oui;moyen;evidence/T0/nmap_tcp.xml + evidence/T0/nginx_effective.txt (server_tokens on, version 1.24.0 révélée)
+6379;tcp;0.0.0.0;redis-server;non;non;eleve;evidence/T0/nmap_tcp.xml + evidence/T0/listening_sockets.txt (bind 0.0.0.0, protected-mode no, sans authentification)
+8080;tcp;0.0.0.0;python3 http.server;non;non;eleve;evidence/T0/nmap_tcp.xml + evidence/T0/listening_sockets.txt (service résiduel non nécessaire)

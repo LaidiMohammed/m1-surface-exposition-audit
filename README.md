@@ -1,0 +1,79 @@
+# m1-surface-exposition-audit
+
+Projet 7 — « Audit de la surface d'exposition et recommandations de durcissement »
+(M1 Sécurité Informatique, Piratage éthique et défense des systèmes).
+
+> **Éthique :** toutes les opérations ciblent uniquement la VM de laboratoire
+> `192.168.56.20` sur le réseau host-only `192.168.56.0/24`. Aucune adresse publique,
+> aucun équipement tiers, aucune donnée réelle. Snapshot `T0-avant-audit` obligatoire
+> avant toute modification.
+
+**Équipe :** Laidi Mohammed (monôme, travail individuel) · **Encadrant :** équipe pédagogique
+M1 Sécurité Informatique, Université Oran 1 · **Dépôt public :**
+`https://github.com/LaidiMohammed/m1-surface-exposition-audit`
+
+## Résultats mesurés (30–31/12/2026)
+
+| Indicateur | T0 (avant) | T1 (après) |
+|---|---:|---:|
+| Ports TCP ouverts (`nmap -sS -sV --top-ports 10000 -T3`) | **4** (22, 80, 6379, 8080) | **2** (22, 80) |
+| `hardening_index` Lynis 3.0.9 | **55** | **58** |
+| Warnings / suggestions Lynis | 2 / 54 | 1 / 52 |
+
+Mesures appliquées et vérifiées : M1 (service résiduel 8080 supprimé), M2 (Redis loopback
++ `protected-mode yes`), M3 (UFW deny incoming + analyste `172.20.0.4` seul), M4 (SSH par
+clé, `PermitRootLogin no`, `PasswordAuthentication no`), M5 (`server_tokens off` + 4
+en-têtes). Mesures **non appliquées** et documentées comme telles : M6 sysctl et M7 auditd
+(limites du conteneur non privilégié). Toutes les sorties brutes sont dans `evidence/T0/`
+et `evidence/T1/` (18 fichiers chacun) ; aucun chiffre n'est inventé.
+
+## Reproduction pas à pas
+
+1. **Prérequis** : Docker Desktop (daemon actif), Python 3.10+, Git, ~10 Go libres.
+   (Variante VM VirtualBox + Ubuntu Server décrite dans `docs/LAB_COMPARISON.md`.)
+2. **Réseau** : `docker compose up -d --build` crée le réseau interne `p7lab`
+   (`internal: true`, aucun port publié sur l'hôte).
+3. **Cible `p7-target`** (`172.20.0.2`, Ubuntu 24.04.5 LTS) : services initiaux
+   volontairement perfectibles — OpenSSH 9.6p1 (mot de passe + `PermitRootLogin yes`),
+   nginx 1.24.0 (`0.0.0.0:80`, `server_tokens on`), Redis 7.0.15 (`0.0.0.0`,
+   `protected-mode no`), serveur HTTP Python résiduel (`0.0.0.0:8080`) ; `p7-juice`
+   (`172.20.0.3:3000`) sur le même réseau interne, non exploité. Le mot de passe
+   synthétique est lu depuis `.env` (ignoré par Git, modèle dans `.env.example`).
+4. **Retour arrière** : sauvegardes `config/target/*.before` et
+   `docker compose down && up --build` (l'image fige l'état T0).
+5. **Outils** : Nmap 7.94SVN dans `p7-analyst`, Lynis 3.0.9 dans `p7-target`,
+   `pip install -r requirements.txt` sur l'hôte pour le parsing et le dashboard.
+6. **T0 puis T1 (mêmes outils et paramètres)** :
+   ```bash
+   docker exec p7-target /tmp/collect_state.sh /tmp/p7_state   # voir scripts/collect_state.sh
+   docker exec p7-analyst nmap -sS -sV --top-ports 10000 -T3 -oA /tmp/nmap_tcp 172.20.0.2
+   docker exec p7-target lynis audit system --quick --logfile /tmp/lynis.log --report-file /tmp/lynis-report.dat
+   python src/nmap_parser.py --xml evidence/T0/nmap_tcp.xml --annotations config/annotations_T0.csv --out results/surface_before.csv
+   python src/nmap_parser.py --xml evidence/T1/nmap_tcp.xml --annotations config/annotations_T1.csv --out results/surface_after.csv
+   ```
+   `scripts/run_collection.sh T0|T1` automatise la collecte sur un hôte Linux.
+7. **Durcissement** : voir `results/mesures_durcissement.csv` et `scripts/hardening_steps.sh`
+   (une mesure à la fois, snapshot `Mn-avant`, vérification après chaque changement).
+8. **T1 (mêmes outils, mêmes paramètres)** : idem avec `evidence/T1` et
+   `results/surface_after.csv`.
+9. **Comparaison et dashboard** :
+   ```bash
+   python src/compare_exports.py --before results/surface_before.csv --after results/surface_after.csv --out results/comparaison.csv
+   python -m unittest discover -s tests -v
+   streamlit run dashboard/app.py --server.address 127.0.0.1   # http://127.0.0.1:8501
+   ```
+10. **Rapport** : compléter `docs/rapport_technique.md` (4–6 pages) à partir des preuves
+    `evidence/T0` et `evidence/T1`, puis exporter le PDF.
+
+## Versions à relever et consigner dans le rapport
+
+`lsb_release -a` (Ubuntu), `nmap --version`, `lynis --version`, `oscap --version`,
+`python3 --version`, `nginx -v`, `ssh -V`, `redis-server --version`, `docker --version`.
+Dates de collecte UTC et paramètres exacts des scans (`--top-ports 1000 -T3`).
+
+## Sécurité
+
+- Aucun secret dans le dépôt : vérifier `git grep -iE "password|secret|token|BEGIN .*PRIVATE"`
+  avant chaque push. Les valeurs de test (ex. mot de passe Redis) restent hors dépôt (`.env` ignoré).
+- Les fichiers `config/target/*.before` et `*.after` sont des **modèles annotés** à remplacer
+  par les configurations réelles expurgées de la cible.

@@ -1,0 +1,3 @@
+port;protocole;interface;processus;besoin_fonctionnel;exposition_requise;risque;preuve
+22;tcp;0.0.0.0;sshd;oui;oui;faible;evidence/T1/nmap_tcp.xml + evidence/T1/sshd_effective.txt (PermitRootLogin no, PasswordAuthentication no, MaxAuthTries 3, clé ed25519) + UFW limité à 172.20.0.4
+80;tcp;0.0.0.0;nginx;oui;oui;faible;evidence/T1/nmap_tcp.xml + evidence/T1/nginx_effective.txt (server_tokens off, 4 en-têtes de sécurité) + UFW limité à 172.20.0.4

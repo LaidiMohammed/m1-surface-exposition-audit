@@ -1,0 +1,8 @@
+﻿tag=T0
+target=172.20.0.2
+analyst=172.20.0.4
+nmap=Nmap version 7.94SVN ( https://nmap.org )
+lynis=3.0.9
+nmap_command=nmap -sS -sV --top-ports 10000 -T3 -oA /tmp/nmap_tcp 172.20.0.2
+lynis_command=lynis audit system --quick --logfile /tmp/lynis.log --report-file /tmp/lynis-report.dat
+collect_date_utc=2026-12-30T21:51:16Z

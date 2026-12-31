@@ -1,0 +1,28 @@
+# Projet 7 — laboratoire conteneurisé isolé (aucun port publié sur l'hôte).
+# Réseau interne `p7lab` (internal: true) : aucune route vers Internet.
+services:
+  p7-target:
+    build: ./lab/target
+    container_name: p7-target
+    hostname: target-p7
+    networks: [p7lab]
+    cap_add: [NET_ADMIN]
+    env_file: [.env]
+    # .env contient uniquement P7_LAB_PASSWORD (mot de passe synthétique de test, non versionné)
+
+  p7-juice:
+    image: bkimminich/juice-shop:latest
+    container_name: p7-juice
+    networks: [p7lab]
+
+  p7-analyst:
+    build: ./lab/analyst
+    container_name: p7-analyst
+    networks: [p7lab]
+    cap_add: [NET_RAW]
+    command: ["sleep", "infinity"]
+
+networks:
+  p7lab:
+    driver: bridge
+    internal: true
