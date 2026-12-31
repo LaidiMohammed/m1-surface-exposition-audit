@@ -192,7 +192,9 @@ Redis écoute encore sur loopback (volontaire, pour les clients locaux) ; UFW co
 (3) `--top-ports 10000` ne couvre pas les 65 535 ports ; les ports > 10 000 ne sont pas
 évalués. (4) Nmap ne voit que ce qui répond depuis `p7-analyst` ; le croisement avec `ss`
 est nécessaire. (5) Laboratoire pédagogique, non représentatif d'une production. (6) La
-clé SSH éphémère et le mot de passe synthétique restent hors du dépôt.
+clé SSH éphémère et le mot de passe synthétique restent hors du dépôt. (7) Le fichier
+`evidence/T1/parameters.txt` porte un horodatage écrit avant la re-collecte ; la date de
+référence est celle de `evidence/T1/collect_date.txt` (2026-12-31T16:56:39Z).
 
 **ERREURS POSSIBLES.** Identification de service approximative pour `p7-juice` (`ppp?`)
 due à la bannière HTTP de la SPA ; `hardening_index` Lynis dépend du profil de conteneur

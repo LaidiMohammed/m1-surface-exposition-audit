@@ -81,6 +81,8 @@ identiques en T0 et T1 ; cf. `evidence/T0/parameters.txt` et `evidence/T1/parame
 - `docs/attack_mapping.md` : techniques MITRE ATT&CK en lecture défensive.
 - `docs/lynis_index.csv` : 55 (T0) → 58 (T1).
 - `demo/demo.md` : déroulé de démonstration 5–8 min et questions probables.
+- `results/MANIFEST.sha256` : empreintes des fichiers de `evidence/T0`, `evidence/T1`
+  et `results/*.csv` ; vérification : `sha256sum -c results/MANIFEST.sha256`.
 
 Tests identiques en T0/T1 : `nmap -sS -sV --top-ports 10000 -T3`,
 `lynis audit system --quick`, `sshd -T`, `nginx -T`, `ufw status verbose`,
